@@ -1,5 +1,9 @@
 Change log for Graphics::Framebuffer
 
+8.03   Nov 28, 2026
+
+       Ugh, the MANIFEST file was missing MANUAL.md.  D'OH!
+
 8.02   Nov 28, 2026
 
        I have had extreme difficulty with the latest versions of VirtualBox
