@@ -6795,8 +6795,10 @@ sub screen_dump {
         'width'  => $width,
         'height' => $height,
     });
-    return $self->_set_error('screen_dump: blit_read returned no image data')
-        unless ref $scrn eq 'HASH' && defined $scrn->{'image'};
+    unless (ref $scrn eq 'HASH' && defined($scrn->{'image'})) {
+        warn 'screen_dump: blit_read returned no image data' if ($self->{'SHOW_ERRORS'});
+        return(1);
+    }
 
     my $channels = $self->{'MIN_BYTES'} || 3;
     if (($self->{'BITS'} // 0) == 16) {
@@ -6811,8 +6813,10 @@ sub screen_dump {
     $type =~ s/\Ajpg\z/jpeg/;
 
     my $img = Imager->new;
-    return $self->_set_error('screen_dump: failed to construct Imager instance')
-        unless $img;
+    unless($img) {
+        warn 'screen_dump: failed to construct Image instance' if ($self->{'SHOW_ERRORS'});
+        return(1);
+    }
 
     $img->read(
         'xsize'             => $img_w,
@@ -6823,7 +6827,7 @@ sub screen_dump {
         'data'              => $scrn->{'image'},
         'type'              => 'raw',
         'allow_incomplete'  => 1,
-    ) or return $self->_set_error('screen_dump: Imager->read failed: ' . $img->errstr);
+    ) or warn 'screen_dump: Imager->read failed: ' . $img->errstr && return(1) if ($self->{'SHOW_ERRORS'});
 
     my %p = (
         'type'          => $type || 'raw',
@@ -6842,9 +6846,9 @@ sub screen_dump {
     }
 
     $img->write(%p)
-        or return $self->_set_error('screen_dump: Imager->write failed: ' . $img->errstr);
+        or warn 'screen_dump: Imager->write failed: ' . $img->errstr && return(1) if ($self->{'SHOW_ERRORS'});
 
-    return 1;
+    return(0);
 } ## end sub screen_dump
 
 ### Bitmap conversion routines ###
