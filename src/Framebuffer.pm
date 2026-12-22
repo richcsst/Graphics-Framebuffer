@@ -6822,11 +6822,12 @@ sub screen_dump {
     my $order = $self->{'COLOR_ORDER'} // 0;
     if ($channels == 4) {
         my $img_data = \$scrn->{'image'};
-        if    ($order == RGB) { $$img_data =~ s/(.)(.)(.)(.)/$1$3$2$4/gs } # RBG -> RGB
-        elsif ($order == BGR) { $$img_data =~ s/(.)(.)(.)(.)/$3$2$1$4/gs } # BGR -> RGB
-        elsif ($order == BRG) { $$img_data =~ s/(.)(.)(.)(.)/$2$3$1$4/gs } # BRG -> RGB
-        elsif ($order == GBR) { $$img_data =~ s/(.)(.)(.)(.)/$3$1$2$4/gs } # GBR -> RGB
-        elsif ($order == GRB) { $$img_data =~ s/(.)(.)(.)(.)/$2$1$3$4/gs } # GRB -> RGB
+        my $alpha = chr(255);
+        if    ($order == RBG) { $$img_data =~ s/(.)(.)(.)(.)/$1$3$2$alpha/gs } # RBG -> RGB
+        elsif ($order == BGR) { $$img_data =~ s/(.)(.)(.)(.)/$3$2$1$alpha/gs } # BGR -> RGB
+        elsif ($order == BRG) { $$img_data =~ s/(.)(.)(.)(.)/$2$3$1$alpha/gs } # BRG -> RGB
+        elsif ($order == GBR) { $$img_data =~ s/(.)(.)(.)(.)/$3$1$2$alpha/gs } # GBR -> RGB
+        elsif ($order == GRB) { $$img_data =~ s/(.)(.)(.)(.)/$2$1$3$alpha/gs } # GRB -> RGB
     } elsif ($channels == 3) {
         my $img_data = \$scrn->{'image'};
         if    ($order == RBG) { $$img_data =~ s/(.)(.)(.)/$1$3$2/gs } # RBG -> RGB
