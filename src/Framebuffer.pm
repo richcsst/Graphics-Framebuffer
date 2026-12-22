@@ -6796,7 +6796,7 @@ sub screen_dump {
         'height' => $height,
     });
     unless (ref $scrn eq 'HASH' && defined($scrn->{'image'})) {
-        warn 'screen_dump: blit_read returned no image data' if ($self->{'SHOW_ERRORS'});
+        warn __LINE__ . 'screen_dump: blit_read returned no image data' if ($self->{'SHOW_ERRORS'});
         return(1);
     }
 
@@ -6812,41 +6812,43 @@ sub screen_dump {
     my $type = lc($params->{'format'} || 'jpeg');
     $type =~ s/\Ajpg\z/jpeg/;
 
-    my $img = Imager->new;
-    unless($img) {
-        warn 'screen_dump: failed to construct Image instance' if ($self->{'SHOW_ERRORS'});
-        return(1);
-    }
+    eval {
+        my $img = Imager->new;
+        unless($img) {
+            warn __LINE__ . 'screen_dump: failed to construct Image instance' if ($self->{'SHOW_ERRORS'});
+            return(1);
+        }
 
-    $img->read(
-        'xsize'             => $img_w,
-        'ysize'             => $img_h,
-        'raw_datachannels'  => $channels,
-        'raw_storechannels' => $channels,
-        'raw_interleave'    => 0,
-        'data'              => $scrn->{'image'},
-        'type'              => 'raw',
-        'allow_incomplete'  => 1,
-    ) or warn 'screen_dump: Imager->read failed: ' . $img->errstr && return(1) if ($self->{'SHOW_ERRORS'});
+        $img->read(
+            'xsize'             => $img_w,
+            'ysize'             => $img_h,
+            'raw_datachannels'  => $channels,
+            'raw_storechannels' => $channels,
+            'raw_interleave'    => 0,
+            'data'              => $scrn->{'image'},
+            'type'              => 'raw',
+            'allow_incomplete'  => 1,
+        ) or warn __LINE__ . 'screen_dump: Imager->read failed: ' . $img->errstr && return(1) if ($self->{'SHOW_ERRORS'});
 
-    my %p = (
-        'type'          => $type || 'raw',
-        'datachannels'  => $channels,
-        'storechannels' => $channels,
-        'interleave'    => 0,
-        'file'          => $filename,
-    );
+        my %p = (
+            'type'          => $type || 'raw',
+            'datachannels'  => $channels,
+            'storechannels' => $channels,
+            'interleave'    => 0,
+            'file'          => $filename,
+        );
 
-    if ($type eq 'jpeg') {
-        $p{'jpegquality'}  = $params->{'quality'} if exists $params->{'quality'};
-        $p{'jpegoptimize'} = 1;
-    } elsif ($type eq 'gif') {
-        $p{'translate'} = 'errdiff';
-        $p{'errdiff'}   = lc($params->{'dither'} || 'floyd');
-    }
+        if ($type eq 'jpeg') {
+            $p{'jpegquality'}  = $params->{'quality'} if exists $params->{'quality'};
+            $p{'jpegoptimize'} = 1;
+        } elsif ($type eq 'gif') {
+            $p{'translate'} = 'errdiff';
+            $p{'errdiff'}   = lc($params->{'dither'} || 'floyd');
+        }
 
-    $img->write(%p)
-        or warn 'screen_dump: Imager->write failed: ' . $img->errstr && return(1) if ($self->{'SHOW_ERRORS'});
+        $img->write(%p) or warn 'screen_dump: Imager->write failed: ' . $img->errstr && return(1) if ($self->{'SHOW_ERRORS'});
+    };
+    warn __LINE__ . " $@" if ($@ && $self->{'SHOW_ERRORS'});
 
     return(0);
 } ## end sub screen_dump
