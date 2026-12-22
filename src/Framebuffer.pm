@@ -499,7 +499,7 @@ sub DESTROY {    # Always clean up after yourself before exiting
     my $self = shift;
     substr($self->{'SCREEN'}, 0, length($self->{'START_SCREEN'})) = $self->{'START_SCREEN'};
     delete($self->{'START_SCREEN'});
-    $self->text_mode();
+    $self->text_mode() unless($self->{'SHOW_ERRORS'});
     $self->_screen_close();
     unlink('/tmp/output.gif') if (-e '/tmp/output.gif'); # Get rid of the mplayer temp file.
     _reset()                  if ($self->{'RESET'});       # Exit by calling 'reset' first
@@ -1471,7 +1471,7 @@ to F9.  One of them is set aside for X-Windows/Wayland.
         $self->{'START_SCREEN'} = '' . $self->{'SCREEN'};    # Force Perl to copy the string, not the reference
     }
     chomp($self->{'this_tty'} = `tty`);
-    $self->graphics_mode();
+    $self->graphics_mode() unless ($self->{'SHOW_ERRORS'});
     $self->splash($self->{'SPLASH'});
     $self->attribute_reset();
     if (wantarray) {                                         # For the temporarily supported (but no longer) double buffering mode
