@@ -6796,7 +6796,7 @@ sub screen_dump {
     my $scrn = "$self->{'SCREEN'}";
     my $actual_len   = length($scrn->{'image'} // '');
     my $expected_len = ($scrn->{'width'} || $width) * ($scrn->{'height'} || $height) * ($self->{'MIN_BYTES'} || 0);
-    warn sprintf "[screen_dump:%d] COLOR_ORDER=%s MIN_BYTES=%s BITS=%s buf_len=%d expected_len=%d scrn_wh=%sx%s\n",
+    warn sprintf "[screen_dump:%s] COLOR_ORDER=%s MIN_BYTES=%s BITS=%s buf_len=%d expected_len=%d scrn_wh=%sx%s\n",
         __LINE__,
         defined $self->{'COLOR_ORDER'} ? $COLORORDER[$self->{'COLOR_ORDER'}] : 'UNDEF',
         defined $self->{'MIN_BYTES'}   ? $self->{'MIN_BYTES'}   : 'UNDEF',
