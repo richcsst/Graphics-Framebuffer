@@ -6787,43 +6787,64 @@ The Tagged Image File Format.  Sort of an older version of PNG (but not the same
 sub screen_dump {
     my ($self, $params) = @_;
 
-    my $filename  = $params->{'file'} || 'screendump.jpg';
-    my $bytes     = $self->{'BYTES'};
-    my $min_bytes = $self->{'MIN_BYTES'};
+    my $filename = $params->{'file'} || 'screendump.jpg';
     my ($width, $height) = ($self->{'XRES'}, $self->{'YRES'});
-    my $scrn = $self->blit_read({ 'x' => 0, 'y' => 0, 'width' => $width, 'height' => $height });
+    my $scrn = $self->blit_read({
+        'x'      => 0,
+        'y'      => 0,
+        'width'  => $width,
+        'height' => $height,
+    });
+    return $self->_set_error('screen_dump: blit_read returned no image data')
+        unless ref $scrn eq 'HASH' && defined $scrn->{'image'};
 
-    $scrn->{'image'} = $self->_convert_16_to_24($scrn->{'image'}, $self->{'COLOR_MODE'}) if ($self->{'BITS'} == 16);
+    my $channels = $self->{'MIN_BYTES'} || 3;
+    if (($self->{'BITS'} // 0) == 16) {
+        $scrn->{'image'} = $self->_convert_16_to_24($scrn->{'image'}, $self->{'COLOR_MODE'});
+        $channels = 3;
+    }
+
+    my $img_w = $scrn->{'width'}  || $width;
+    my $img_h = $scrn->{'height'} || $height;
 
     my $type = lc($params->{'format'} || 'jpeg');
-    $type =~ s/jpg/jpeg/;
-    my $img = Imager::new();
+    $type =~ s/\Ajpg\z/jpeg/;
+
+    my $img = Imager->new;
+    return $self->_set_error('screen_dump: failed to construct Imager instance')
+        unless $img;
+
     $img->read(
-        'xsize'             => $scrn->{'width'},
-        'ysize'             => $scrn->{'height'},
-        'raw_datachannels'  => $min_bytes,
-        'raw_storechannels' => $min_bytes,
-        'raw_interleave'    => FALSE,
+        'xsize'             => $img_w,
+        'ysize'             => $img_h,
+        'raw_datachannels'  => $channels,
+        'raw_storechannels' => $channels,
+        'raw_interleave'    => 0,
         'data'              => $scrn->{'image'},
         'type'              => 'raw',
-        'allow_incomplete'  => TRUE
-    );
+        'allow_incomplete'  => 1,
+    ) or return $self->_set_error('screen_dump: Imager->read failed: ' . $img->errstr);
+
     my %p = (
         'type'          => $type || 'raw',
-        'datachannels'  => $min_bytes,
-        'storechannels' => $min_bytes,
-        'interleave'    => FALSE,
-        'file'          => $filename
+        'datachannels'  => $channels,
+        'storechannels' => $channels,
+        'interleave'    => 0,
+        'file'          => $filename,
     );
 
     if ($type eq 'jpeg') {
-        $p{'jpegquality'}  = $params->{'quality'} if (exists($params->{'quality'}));
-        $p{'jpegoptimize'} = TRUE;
+        $p{'jpegquality'}  = $params->{'quality'} if exists $params->{'quality'};
+        $p{'jpegoptimize'} = 1;
     } elsif ($type eq 'gif') {
         $p{'translate'} = 'errdiff';
         $p{'errdiff'}   = lc($params->{'dither'} || 'floyd');
     }
-    $img->write(%p);
+
+    $img->write(%p)
+        or return $self->_set_error('screen_dump: Imager->write failed: ' . $img->errstr);
+
+    return 1;
 } ## end sub screen_dump
 
 ### Bitmap conversion routines ###
