@@ -1336,7 +1336,7 @@ sub new {
         };
 ###
         if ($@) {
-            print STDERR qq{
+            warn __LINE__ . qq{
 OUCH!  Graphics::Framebuffer cannot memory map the framebuffer!
 
 This is usually caused by one or more of the following:
@@ -1366,7 +1366,7 @@ Actual error reported:\n\n$@\n};
             exit(1);
         } ## end if ($@)
     } elsif (exists($ENV{'DISPLAY'}) && (-e $self->{'FB_DEVICE'})) {
-        print STDERR qq{
+        warn __LINE__ . qq{
 OUCH!  Graphics::Framebuffer cannot memory map the framebuffer!
 
 You are attempting to run this inside X-Windows/Wayland, which doesn't work.
@@ -6711,7 +6711,7 @@ sub load_image {
                 my $saved = $self->{'DRAW_MODE'};
                 $self->mask_mode() if ($self->{'ACCELERATED'});
                 $self->blit_write($odata[-1]);
-                print STDERR "LOAD: $bench_load, ROTATE: $bench_rotate, SCALE: $bench_scale, CONVERT: $bench_convert, IMGTIME: $bench_subtotal, TOTAL: $bench_total  \r";
+                warn __LINE__ . "LOAD: $bench_load, ROTATE: $bench_rotate, SCALE: $bench_scale, CONVERT: $bench_convert, IMGTIME: $bench_subtotal, TOTAL: $bench_total  \r";
                 $self->{'DRAW_MODE'} = $saved;
             } ## end if ($self->{'DIAGNOSTICS'...})
         } ## end foreach my $img (@Img)
@@ -6797,7 +6797,7 @@ sub screen_dump {
     });
     my $actual_len   = length($scrn->{'image'} // '');
     my $expected_len = ($scrn->{'width'} || $width) * ($scrn->{'height'} || $height) * ($self->{'MIN_BYTES'} || 0);
-    printf STDERR "[screen_dump:%d] COLOR_ORDER=%s MIN_BYTES=%s BITS=%s buf_len=%d expected_len=%d scrn_wh=%sx%s\n",
+    warn "[screen_dump:%d] COLOR_ORDER=%s MIN_BYTES=%s BITS=%s buf_len=%d expected_len=%d scrn_wh=%sx%s\n",
         __LINE__,
         defined $self->{'COLOR_ORDER'} ? $self->{'COLOR_ORDER'} : 'UNDEF',
         defined $self->{'MIN_BYTES'}   ? $self->{'MIN_BYTES'}   : 'UNDEF',
@@ -6820,18 +6820,18 @@ sub screen_dump {
     my $order = $self->{'COLOR_ORDER'} // 0;
     if ($channels == 4) {
         my $img_data = \$scrn->{'image'};
-        if    ($order == 1) { $$img_data =~ s/(.)(.)(.)(.)/$1$3$2$4/gs } # RBG -> RGB
-        elsif ($order == 2) { $$img_data =~ s/(.)(.)(.)(.)/$3$2$1$4/gs } # BGR -> RGB
-        elsif ($order == 3) { $$img_data =~ s/(.)(.)(.)(.)/$2$3$1$4/gs } # BRG -> RGB
-        elsif ($order == 4) { $$img_data =~ s/(.)(.)(.)(.)/$3$1$2$4/gs } # GBR -> RGB
-        elsif ($order == 5) { $$img_data =~ s/(.)(.)(.)(.)/$2$1$3$4/gs } # GRB -> RGB
+        if    ($order == RGB) { $$img_data =~ s/(.)(.)(.)(.)/$1$3$2$4/gs } # RBG -> RGB
+        elsif ($order == BGR) { $$img_data =~ s/(.)(.)(.)(.)/$3$2$1$4/gs } # BGR -> RGB
+        elsif ($order == BRG) { $$img_data =~ s/(.)(.)(.)(.)/$2$3$1$4/gs } # BRG -> RGB
+        elsif ($order == GBR) { $$img_data =~ s/(.)(.)(.)(.)/$3$1$2$4/gs } # GBR -> RGB
+        elsif ($order == GRB) { $$img_data =~ s/(.)(.)(.)(.)/$2$1$3$4/gs } # GRB -> RGB
     } elsif ($channels == 3) {
         my $img_data = \$scrn->{'image'};
-        if    ($order == 1) { $$img_data =~ s/(.)(.)(.)/$1$3$2/gs } # RBG -> RGB
-        elsif ($order == 2) { $$img_data =~ s/(.)(.)(.)/$3$2$1/gs } # BGR -> RGB
-        elsif ($order == 3) { $$img_data =~ s/(.)(.)(.)/$2$3$1/gs } # BRG -> RGB
-        elsif ($order == 4) { $$img_data =~ s/(.)(.)(.)/$3$1$2/gs } # GBR -> RGB
-        elsif ($order == 5) { $$img_data =~ s/(.)(.)(.)/$2$1$3/gs } # GRB -> RGB
+        if    ($order == RBG) { $$img_data =~ s/(.)(.)(.)/$1$3$2/gs } # RBG -> RGB
+        elsif ($order == BGR) { $$img_data =~ s/(.)(.)(.)/$3$2$1/gs } # BGR -> RGB
+        elsif ($order == BRG) { $$img_data =~ s/(.)(.)(.)/$2$3$1/gs } # BRG -> RGB
+        elsif ($order == GBR) { $$img_data =~ s/(.)(.)(.)/$3$1$2/gs } # GBR -> RGB
+        elsif ($order == GRB) { $$img_data =~ s/(.)(.)(.)/$2$1$3/gs } # GRB -> RGB
     }
 
     my $img_w = $scrn->{'width'}  || $width;
