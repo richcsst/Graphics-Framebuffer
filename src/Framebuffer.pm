@@ -6813,12 +6813,15 @@ sub screen_dump {
     $type =~ s/\Ajpg\z/jpeg/;
 
     eval {
-        my $img = Imager->new;
-        unless($img) {
+        my $img = Imager->new();
+        unless(defined($img)) {
             warn __LINE__ . 'screen_dump: failed to construct Image instance' if ($self->{'SHOW_ERRORS'});
             return(1);
         }
+    };
+    warn __LINE__ . " $@" if ($@ && $self->{'SHOW_ERRORS'}) && return(1);
 
+    eval {
         $img->read(
             'xsize'             => $img_w,
             'ysize'             => $img_h,
@@ -6829,26 +6832,29 @@ sub screen_dump {
             'type'              => 'raw',
             'allow_incomplete'  => 1,
         ) or warn __LINE__ . 'screen_dump: Imager->read failed: ' . $img->errstr && return(1) if ($self->{'SHOW_ERRORS'});
+    };
+    warn __LINE__ . " $@" if ($@ && $self->{'SHOW_ERRORS'}) && return(1);
 
-        my %p = (
-            'type'          => $type || 'raw',
-            'datachannels'  => $channels,
-            'storechannels' => $channels,
-            'interleave'    => 0,
-            'file'          => $filename,
-        );
+    my %p = (
+        'type'          => $type || 'raw',
+        'datachannels'  => $channels,
+        'storechannels' => $channels,
+        'interleave'    => 0,
+        'file'          => $filename,
+    );
 
-        if ($type eq 'jpeg') {
-            $p{'jpegquality'}  = $params->{'quality'} if exists $params->{'quality'};
-            $p{'jpegoptimize'} = 1;
-        } elsif ($type eq 'gif') {
-            $p{'translate'} = 'errdiff';
-            $p{'errdiff'}   = lc($params->{'dither'} || 'floyd');
-        }
+    if ($type eq 'jpeg') {
+        $p{'jpegquality'}  = $params->{'quality'} if exists $params->{'quality'};
+        $p{'jpegoptimize'} = 1;
+    } elsif ($type eq 'gif') {
+        $p{'translate'} = 'errdiff';
+        $p{'errdiff'}   = lc($params->{'dither'} || 'floyd');
+    }
 
+    eval {
         $img->write(%p) or warn 'screen_dump: Imager->write failed: ' . $img->errstr && return(1) if ($self->{'SHOW_ERRORS'});
     };
-    warn __LINE__ . " $@" if ($@ && $self->{'SHOW_ERRORS'});
+    warn __LINE__ . " $@" if ($@ && $self->{'SHOW_ERRORS'}) && return(1);
 
     return(0);
 } ## end sub screen_dump
