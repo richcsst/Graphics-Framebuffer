@@ -893,7 +893,7 @@ sub new {
         'XOFFSET'             => 0,           # Visible screen X offset
         'YOFFSET'             => 0,           # Visible screen Y offset
         'FB_DEVICE'           => undef,       # Framebuffer device name (defined later)
-        'COLOR_ORDER'         => BGR,       # Default color Order.  Redefined later to be an integer
+        'COLOR_ORDER'         => BGR,         # Default color Order.
         'ACCELERATED'         => SOFTWARE,    # Use accelerated graphics
                                               #   0 = PERL     = Pure Perl
                                               #   1 = SOFTWARE = C Accelerated (but still software)
