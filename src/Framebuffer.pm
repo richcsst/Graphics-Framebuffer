@@ -6787,12 +6787,13 @@ sub screen_dump {
 
     my $filename = $params->{'file'} || 'screendump.jpg';
     my ($width, $height) = ($self->{'XRES'}, $self->{'YRES'});
-    my $scrn = $self->blit_read({
-        'x'      => 0,
-        'y'      => 0,
-        'width'  => $width,
-        'height' => $height,
-    });
+#    my $scrn = $self->blit_read({
+#        'x'      => 0,
+#        'y'      => 0,
+#        'width'  => $width,
+#        'height' => $height,
+#    });
+    my $scrn = "$self->{'SCREEN'}";
     my $actual_len   = length($scrn->{'image'} // '');
     my $expected_len = ($scrn->{'width'} || $width) * ($scrn->{'height'} || $height) * ($self->{'MIN_BYTES'} || 0);
     warn sprintf "[screen_dump:%d] COLOR_ORDER=%s MIN_BYTES=%s BITS=%s buf_len=%d expected_len=%d scrn_wh=%sx%s\n",
