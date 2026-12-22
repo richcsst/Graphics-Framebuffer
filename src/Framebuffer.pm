@@ -6796,14 +6796,31 @@ sub screen_dump {
         'height' => $height,
     });
     unless (ref $scrn eq 'HASH' && defined($scrn->{'image'})) {
-        warn __LINE__ . 'screen_dump: blit_read returned no image data' if ($self->{'SHOW_ERRORS'});
-        return(1);
+        warn __LINE__ . ': screen_dump: blit_read returned no image data' if $self->{'SHOW_ERRORS'};
+        return 1;
     }
 
     my $channels = $self->{'MIN_BYTES'} || 3;
     if (($self->{'BITS'} // 0) == 16) {
         $scrn->{'image'} = $self->_convert_16_to_24($scrn->{'image'}, $self->{'COLOR_MODE'});
         $channels = 3;
+    }
+
+    my $order = $self->{'COLOR_ORDER'} // 0;
+    if ($channels == 4) {
+        my $img_data = \$scrn->{'image'};
+        if    ($order == 1) { $$img_data =~ s/(.)(.)(.)(.)/$1$3$2$4/gs } # RBG -> RGB
+        elsif ($order == 2) { $$img_data =~ s/(.)(.)(.)(.)/$3$2$1$4/gs } # BGR -> RGB
+        elsif ($order == 3) { $$img_data =~ s/(.)(.)(.)(.)/$2$3$1$4/gs } # BRG -> RGB
+        elsif ($order == 4) { $$img_data =~ s/(.)(.)(.)(.)/$3$1$2$4/gs } # GBR -> RGB
+        elsif ($order == 5) { $$img_data =~ s/(.)(.)(.)(.)/$2$1$3$4/gs } # GRB -> RGB
+    } elsif ($channels == 3) {
+        my $img_data = \$scrn->{'image'};
+        if    ($order == 1) { $$img_data =~ s/(.)(.)(.)/$1$3$2/gs } # RBG -> RGB
+        elsif ($order == 2) { $$img_data =~ s/(.)(.)(.)/$3$2$1/gs } # BGR -> RGB
+        elsif ($order == 3) { $$img_data =~ s/(.)(.)(.)/$2$3$1/gs } # BRG -> RGB
+        elsif ($order == 4) { $$img_data =~ s/(.)(.)(.)/$3$1$2/gs } # GBR -> RGB
+        elsif ($order == 5) { $$img_data =~ s/(.)(.)(.)/$2$1$3/gs } # GRB -> RGB
     }
 
     my $img_w = $scrn->{'width'}  || $width;
@@ -6815,14 +6832,13 @@ sub screen_dump {
     my $img;
     eval {
         $img = Imager->new();
-        unless(defined($img)) {
-            warn __LINE__ . 'screen_dump: failed to construct Image instance' if ($self->{'SHOW_ERRORS'});
-            return(1);
-        }
+        1;
+    } or do {
+        warn __LINE__ . ': screen_dump: failed to construct Imager instance' if $self->{'SHOW_ERRORS'};
+        return 1;
     };
-    warn __LINE__ . " $@" if ($@ && $self->{'SHOW_ERRORS'}) && return(1);
 
-    eval {
+    my $read_ok = eval {
         $img->read(
             'xsize'             => $img_w,
             'ysize'             => $img_h,
@@ -6832,9 +6848,12 @@ sub screen_dump {
             'data'              => $scrn->{'image'},
             'type'              => 'raw',
             'allow_incomplete'  => 1,
-        ) or warn __LINE__ . 'screen_dump: Imager->read failed: ' . $img->errstr && return(1) if ($self->{'SHOW_ERRORS'});
+        );
     };
-    warn __LINE__ . " $@" if ($@ && $self->{'SHOW_ERRORS'}) && return(1);
+    if ($@ || !$read_ok) {
+        warn __LINE__ . ': screen_dump: Imager->read failed: ' . ($@ || $img->errstr) if $self->{'SHOW_ERRORS'};
+        return 1;
+    }
 
     my %p = (
         'type'          => $type || 'raw',
@@ -6852,12 +6871,13 @@ sub screen_dump {
         $p{'errdiff'}   = lc($params->{'dither'} || 'floyd');
     }
 
-    eval {
-        $img->write(%p) or warn 'screen_dump: Imager->write failed: ' . $img->errstr && return(1) if ($self->{'SHOW_ERRORS'});
-    };
-    warn __LINE__ . " $@" if ($@ && $self->{'SHOW_ERRORS'}) && return(1);
+    my $write_ok = eval { $img->write(%p) };
+    if ($@ || !$write_ok) {
+        warn __LINE__ . ': screen_dump: Imager->write failed: ' . ($@ || $img->errstr) if $self->{'SHOW_ERRORS'};
+        return 1;
+    }
 
-    return(0);
+    return 0;
 } ## end sub screen_dump
 
 ### Bitmap conversion routines ###
