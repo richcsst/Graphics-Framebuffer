@@ -893,7 +893,7 @@ sub new {
         'XOFFSET'             => 0,           # Visible screen X offset
         'YOFFSET'             => 0,           # Visible screen Y offset
         'FB_DEVICE'           => undef,       # Framebuffer device name (defined later)
-        'COLOR_ORDER'         => 'BGR',       # Default color Order.  Redefined later to be an integer
+        'COLOR_ORDER'         => BGR,       # Default color Order.  Redefined later to be an integer
         'ACCELERATED'         => SOFTWARE,    # Use accelerated graphics
                                               #   0 = PERL     = Pure Perl
                                               #   1 = SOFTWARE = C Accelerated (but still software)
@@ -1125,7 +1125,6 @@ sub new {
             chomp($parameters);
             $parameters =~ s/^\s+//;
             ($self->{'VXRES'}, $self->{'VYRES'}, $self->{'BITS'}) = split(/\s+/, $parameters);
-            $self->{'COLOR_ORDER'} = $self->{ uc($self->{'COLOR_ORDER'}) };                             # Translate the color order
 
             $self->{'vscreeninfo'}->{'bitfields'}->{'red'}->{'length'}      = 8;
             $self->{'vscreeninfo'}->{'bitfields'}->{'red'}->{'msb_right'}   = 0;
@@ -1388,7 +1387,6 @@ to F9.  One of them is set aside for X-Windows/Wayland.
         $self->{'SPLASH'}      = FALSE;
         $self->{'RESET'}       = FALSE;
         $self->{'ERROR'}       = 'Framebuffer Device Not Found! Emulation mode.  EXPERIMENTAL!!';
-        $self->{'COLOR_ORDER'} = $self->{ uc($self->{'COLOR_ORDER'}) };                             # Translate the color order
 
         $self->{'vscreeninfo'}->{'bitfields'}->{'red'}->{'length'}      = 8;
         $self->{'vscreeninfo'}->{'bitfields'}->{'red'}->{'msb_right'}   = 0;
@@ -6805,7 +6803,7 @@ sub screen_dump {
         $actual_len,
         $expected_len,
         ($scrn->{'width'} // 'UNDEF'),
-        ($scrn->{'height'} // 'UNDEF');
+        ($scrn->{'height'} // 'UNDEF') if ($self->{'SHOW_ERRORS'});
     unless (ref $scrn eq 'HASH' && defined($scrn->{'image'})) {
         warn __LINE__ . ': screen_dump: blit_read returned no image data' if $self->{'SHOW_ERRORS'};
         return 1;
