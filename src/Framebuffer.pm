@@ -6795,6 +6795,17 @@ sub screen_dump {
         'width'  => $width,
         'height' => $height,
     });
+    my $actual_len   = length($scrn->{'image'} // '');
+    my $expected_len = ($scrn->{'width'} || $width) * ($scrn->{'height'} || $height) * ($self->{'MIN_BYTES'} || 0);
+    printf STDERR "[screen_dump:%d] COLOR_ORDER=%s MIN_BYTES=%s BITS=%s buf_len=%d expected_len=%d scrn_wh=%sx%s\n",
+        __LINE__,
+        defined $self->{'COLOR_ORDER'} ? $self->{'COLOR_ORDER'} : 'UNDEF',
+        defined $self->{'MIN_BYTES'}   ? $self->{'MIN_BYTES'}   : 'UNDEF',
+        defined $self->{'BITS'}        ? $self->{'BITS'}        : 'UNDEF',
+        $actual_len,
+        $expected_len,
+        ($scrn->{'width'} // 'UNDEF'),
+        ($scrn->{'height'} // 'UNDEF');
     unless (ref $scrn eq 'HASH' && defined($scrn->{'image'})) {
         warn __LINE__ . ': screen_dump: blit_read returned no image data' if $self->{'SHOW_ERRORS'};
         return 1;
