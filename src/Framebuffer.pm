@@ -6831,7 +6831,6 @@ sub screen_dump {
         elsif ($order == GBR) { $$img_data =~ s/(.)(.)(.)/$3$1$2/gs } # GBR -> RGB
         elsif ($order == GRB) { $$img_data =~ s/(.)(.)(.)/$2$1$3/gs } # GRB -> RGB
     }
-$scrn->{'image'} =~ s/(.)(.)(.)(.)/$3$2$1$4/gs;
     my $img_w = $scrn->{'width'}  || $width;
     my $img_h = $scrn->{'height'} || $height;
 
