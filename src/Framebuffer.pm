@@ -6812,8 +6812,9 @@ sub screen_dump {
     my $type = lc($params->{'format'} || 'jpeg');
     $type =~ s/\Ajpg\z/jpeg/;
 
+    my $img;
     eval {
-        my $img = Imager->new();
+        $img = Imager->new();
         unless(defined($img)) {
             warn __LINE__ . 'screen_dump: failed to construct Image instance' if ($self->{'SHOW_ERRORS'});
             return(1);
