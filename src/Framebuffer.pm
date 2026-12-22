@@ -6733,7 +6733,7 @@ sub load_image {
 
 =head2 screen_dump
 
-Dumps the screen to a file given in 'file' in the format given in 'format'
+Dumps the screen to a file given in 'file' in the format given in 'format'.  All dumps have alpha values forced to opague.
 
 Formats can be (they are case-insensitive):
 
@@ -6767,7 +6767,7 @@ The Tagged Image File Format.  Sort of an older version of PNG (but not the same
 
  $fb->screen_dump(
      {
-         'file'   => '/path/filename', # name of file to be written
+         'file'   => '/path/filename', # name of file to be written (default "screendump.jpg")
          'format' => 'jpeg',           # jpeg, gif, png, pnm, tga, or tiff
 
          # for JPEG formats only
@@ -6786,13 +6786,7 @@ sub screen_dump {
     my ($self, $params) = @_;
 
     my $filename = $params->{'file'} // 'screendump.jpg';
-    my ($width, $height) = ($self->{'XRES'}, $self->{'YRES'});
-#    my $scrn = $self->blit_read({
-#        'x'      => 0,
-#        'y'      => 0,
-#        'width'  => $width,
-#        'height' => $height,
-#    });
+    my ($width, $height) = $self->screen_info();
     my $scrn;
     $scrn->{'image'} = "$self->{'SCREEN'}";
     $scrn->{'width'} = $width;
@@ -6808,10 +6802,6 @@ sub screen_dump {
         $expected_len,
         ($scrn->{'width'} // 'UNDEF'),
         ($scrn->{'height'} // 'UNDEF') if ($self->{'SHOW_ERRORS'});
-    unless (ref $scrn eq 'HASH' && defined($scrn->{'image'})) {
-        warn __LINE__ . ': screen_dump: blit_read returned no image data' if $self->{'SHOW_ERRORS'};
-        return 1;
-    }
 
     my $channels = $self->{'MIN_BYTES'} || 3;
     if (($self->{'BITS'} // 0) == 16) {
@@ -6822,12 +6812,12 @@ sub screen_dump {
     my $order = $self->{'COLOR_ORDER'} // 0;
     if ($channels == 4) {
         my $img_data = \$scrn->{'image'};
-        my $alpha = chr(255);
-        if    ($order == RBG) { $$img_data =~ s/(.)(.)(.)(.)/$1$3$2$alpha/gs } # RBG -> RGB
-        elsif ($order == BGR) { $$img_data =~ s/(.)(.)(.)(.)/$3$2$1$alpha/gs } # BGR -> RGB
-        elsif ($order == BRG) { $$img_data =~ s/(.)(.)(.)(.)/$2$3$1$alpha/gs } # BRG -> RGB
-        elsif ($order == GBR) { $$img_data =~ s/(.)(.)(.)(.)/$3$1$2$alpha/gs } # GBR -> RGB
-        elsif ($order == GRB) { $$img_data =~ s/(.)(.)(.)(.)/$2$1$3$alpha/gs } # GRB -> RGB
+        my $alpha = chr(255); # We force solid alpha else weirdness happens with JPEG
+        if    ($order == RBG) { $$img_data =~ s/(.)(.)(.)./$1$3$2$alpha/gs } # RBG -> RGB
+        elsif ($order == BGR) { $$img_data =~ s/(.)(.)(.)./$3$2$1$alpha/gs } # BGR -> RGB
+        elsif ($order == BRG) { $$img_data =~ s/(.)(.)(.)./$2$3$1$alpha/gs } # BRG -> RGB
+        elsif ($order == GBR) { $$img_data =~ s/(.)(.)(.)./$3$1$2$alpha/gs } # GBR -> RGB
+        elsif ($order == GRB) { $$img_data =~ s/(.)(.)(.)./$2$1$3$alpha/gs } # GRB -> RGB
     } elsif ($channels == 3) {
         my $img_data = \$scrn->{'image'};
         if    ($order == RBG) { $$img_data =~ s/(.)(.)(.)/$1$3$2/gs } # RBG -> RGB
