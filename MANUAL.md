@@ -2485,7 +2485,7 @@ Many of the parameters you pass to the "new" method are also special variables.
 
 # VERSION
 
-   Version 8.03 (Nov 28, 2026)
+   Version 8.04 (Dec 22, 2026)
 
    ![Pink Divider](pics/pink.jpg?raw=true "Pink Divider")
 

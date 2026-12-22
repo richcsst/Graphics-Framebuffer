@@ -43,7 +43,7 @@ sudo $PKG install -y gcc \
 
 echo "Necessary OS prerequisites installed, now to the Perl prerequisites. It is recommended to answer YES to the following question:"
 
-read -p "Do you wish to install the packaged/system Perl module prerequisites? " yn
+read -p "Do you wish to install the packaged/system Perl module prerequisites (Y/n)? " yn
 case $yn in
     [Yy]* )
         sudo $PKG install -y perl-Math-Gradient \
