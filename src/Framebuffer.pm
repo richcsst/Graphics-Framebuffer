@@ -6785,7 +6785,7 @@ The Tagged Image File Format.  Sort of an older version of PNG (but not the same
 sub screen_dump {
     my ($self, $params) = @_;
 
-    my $filename = $params->{'file'} || 'screendump.jpg';
+    my $filename = $params->{'file'} // 'screendump.jpg';
     my ($width, $height) = ($self->{'XRES'}, $self->{'YRES'});
 #    my $scrn = $self->blit_read({
 #        'x'      => 0,
@@ -6793,7 +6793,10 @@ sub screen_dump {
 #        'width'  => $width,
 #        'height' => $height,
 #    });
-    my $scrn = "$self->{'SCREEN'}";
+    my $scrn;
+    $scrn->{'image'} = "$self->{'SCREEN'}";
+    $scrn->{'width'} = $width;
+    $scrn->{'height'} = $height;
     my $actual_len   = length($scrn->{'image'} // '');
     my $expected_len = ($scrn->{'width'} || $width) * ($scrn->{'height'} || $height) * ($self->{'MIN_BYTES'} || 0);
     warn sprintf "[screen_dump:%s] COLOR_ORDER=%s MIN_BYTES=%s BITS=%s buf_len=%d expected_len=%d scrn_wh=%sx%s\n",
